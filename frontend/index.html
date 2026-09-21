@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="lovable">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pulse — Build something Lovable (Groq LPU)</title>
+  <meta name="description" content="Next-generation AI platform inspired by Lovable.dev and modern enterprise chatbots, powered by Groq ultra-fast LPU inference with Graphify memory.">
+  
+  <!-- Modern Typography: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Marked.js for Markdown & Highlight.js for Syntax Highlighting -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  
+  <!-- Lovable Theme CSS -->
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="theme-lovable">
+
+  <div id="app" class="app-container">
+    
+    <!-- Sidebar (ChatGPT / Lovable Style with Full & Icon-Rail states) -->
+    <aside id="sidebar" class="sidebar">
+      
+      <!-- Sidebar Top Area -->
+      <div class="sidebar-top">
+        <div class="sidebar-header-row">
+          <div class="brand-link">
+            <div class="lovable-heart-logo">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="url(#lovable-grad)"/>
+                <defs>
+                  <linearGradient id="lovable-grad" x1="2" y1="3" x2="22" y2="21.35" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#FF5E62"/>
+                    <stop offset="0.5" stop-color="#FF9966"/>
+                    <stop offset="1" stop-color="#A855F7"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+            <span class="brand-text">✦ Pulse <span class="brand-sub">AI</span></span>
+          </div>
+          
+          <button id="sidebarToggleBtn" class="btn-rail-toggle" title="Toggle Sidebar (Ctrl + B)">
+            <i data-lucide="panel-left"></i>
+          </button>
+        </div>
+
+        <!-- New Chat Button -->
+        <button id="newChatBtn" class="btn-new-chat-pill" title="New Chat (Ctrl + K)">
+          <i data-lucide="square-pen" class="icon-sm"></i>
+          <span class="btn-label">New chat</span>
+        </button>
+
+        <!-- Search Bar -->
+        <div class="sidebar-search-box">
+          <i data-lucide="search" class="icon-search"></i>
+          <input type="text" id="threadSearchInput" placeholder="Search conversations..." autocomplete="off">
+          <button id="clearSearchBtn" class="btn-clear-search hidden"><i data-lucide="x"></i></button>
+        </div>
+      </div>
+
+      <!-- Thread Navigation / History -->
+      <div class="sidebar-history" id="threadsContainer">
+        
+        <!-- Pinned Section -->
+        <div class="history-group" id="pinnedSection">
+          <div class="group-title">
+            <i data-lucide="pin" class="icon-xs"></i>
+            <span>Pinned</span>
+          </div>
+          <div class="history-list" id="pinnedList"></div>
+        </div>
+
+        <!-- Recents Section -->
+        <div class="history-group" id="recentSection">
+          <div class="group-title">
+            <span>Recents</span>
+          </div>
+          <div class="history-list" id="recentList">
+            <!-- Dynamic thread items -->
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Sidebar Bottom Profile / Settings Area -->
+      <div class="sidebar-bottom">
+        <div class="user-profile-card" id="userProfileBtn">
+          <div class="user-avatar-circle">
+            <span>A</span>
+          </div>
+          <div class="user-info">
+            <span class="user-name">AMØGH B.V</span>
+            <span class="user-badge">Pro</span>
+          </div>
+          <button id="openSettingsBtn" class="btn-settings-gear" title="Settings">
+            <i data-lucide="settings" class="icon-sm"></i>
+          </button>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      
+      <!-- Top Navigation Header -->
+      <header class="lovable-navbar">
+        <div class="nav-left">
+          <button id="mobileMenuBtn" class="btn-icon mobile-trigger">
+            <i data-lucide="menu"></i>
+          </button>
+          
+          <!-- Brand Header -->
+          <div class="nav-brand-title">
+            <span class="nav-brand-bold">Pulse</span>
+            <span class="nav-model-pill" id="headerModelPill">
+              <span class="live-dot"></span>
+              <span id="activeModelLabel">Qwen 3.8 27B</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Center Mode Switcher (Lovable / Dark / Cosmic) -->
+        <div class="nav-center">
+          <div class="mode-pill-toggle">
+            <button class="mode-tab active" data-mode="lovable">Lovable Aura</button>
+            <button class="mode-tab" data-mode="dark">Dark Minimal</button>
+            <button class="mode-tab" data-mode="cosmic">Cosmic</button>
+          </div>
+        </div>
+
+        <!-- Right Action Controls -->
+        <div class="nav-right">
+          <!-- Model Dropdown -->
+          <div class="model-picker-wrapper">
+            <button id="modelSelectBtn" class="btn-model-capsule">
+              <i data-lucide="sparkles" class="icon-xs"></i>
+              <span id="selectedModelLabel">Llama 3.3 70B</span>
+              <i data-lucide="chevron-down" class="icon-xs"></i>
+            </button>
+            <div id="modelDropdownMenu" class="dropdown-popover hidden">
+              <!-- Dynamically populated models -->
+            </div>
+          </div>
+
+          <button id="openExportBtn" class="btn-nav-action" title="Export conversation">
+            <i data-lucide="share" class="icon-sm"></i>
+            <span>Export</span>
+          </button>
+
+          <button id="clearChatBtn" class="btn-nav-icon" title="Clear current view">
+            <i data-lucide="trash-2" class="icon-sm"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Stage Container (Mesh Aura Background) -->
+      <div class="stage-body" id="stageBody">
+        
+        <!-- Vibrant Background Aura Orbs (Lovable Mesh) -->
+        <div class="lovable-aura-bg" id="auraBackground">
+          <div class="aura-blob blob-cyan"></div>
+          <div class="aura-blob blob-purple"></div>
+          <div class="aura-blob blob-pink"></div>
+        </div>
+
+        <!-- Chat Viewport -->
+        <section class="chat-viewport" id="chatViewport">
+          
+          <!-- Empty State: Clean Hero -->
+          <div id="emptyState" class="empty-state-hero">
+            
+            <h1 class="hero-title">
+              What are we building <span class="gradient-lovable-word">today?</span>
+            </h1>
+            <p class="hero-subtitle">
+              Bring ideas, code, or documents to life with ultra-fast Groq intelligence.
+            </p>
+
+            <!-- Quick Action Prompts -->
+            <div class="quick-action-pills">
+              <button class="quick-pill" data-prompt="Build a modern landing page with vibrant glassmorphic cards, hero banner, and responsive layout.">
+                <i data-lucide="layout" class="icon-xs text-pink"></i>
+                <span>Create a landing page</span>
+              </button>
+              <button class="quick-pill" data-prompt="Refactor this code using clean architecture and modern engineering patterns.">
+                <i data-lucide="code" class="icon-xs text-purple"></i>
+                <span>Write or edit code</span>
+              </button>
+              <button class="quick-pill" data-prompt="Analyze and extract key trends, data patterns, and summaries from my uploaded file.">
+                <i data-lucide="file-text" class="icon-xs text-cyan"></i>
+                <span>Ingest & analyze documents</span>
+              </button>
+              <button class="quick-pill" data-prompt="Explain how sliding context memory works with ultra-low latency Groq inference.">
+                <i data-lucide="brain" class="icon-xs text-amber"></i>
+                <span>Deep architecture reasoning</span>
+              </button>
+            </div>
+
+          </div>
+
+          <!-- Messages Container -->
+          <div id="messagesContainer" class="messages-stream hidden">
+            <!-- Dynamic Message Bubbles -->
+          </div>
+
+          <!-- Live Streaming Telemetry / Typing Indicator -->
+          <div id="streamingIndicator" class="stream-typing-bar hidden">
+            <div class="stream-typing-left">
+              <div class="stream-heart-spinner">
+                <i data-lucide="zap" class="icon-stream"></i>
+              </div>
+              <span class="stream-text">Generating response...</span>
+              <div class="typing-wave">
+                <span></span><span></span><span></span>
+              </div>
+            </div>
+            <div class="stream-telemetry" id="streamTelemetry">
+              <span id="telemetrySpeed">0.0 tokens/s</span>
+            </div>
+          </div>
+
+          <div id="chatScrollAnchor"></div>
+        </section>
+
+        <!-- Floating Prompt Bar (Command Bar UX) -->
+        <footer class="prompt-stage-wrapper">
+          
+          <!-- File Preview Pills -->
+          <div id="filePillsContainer" class="file-pills-bar hidden">
+            <!-- Uploaded file items -->
+          </div>
+
+          <!-- The Command Bar Capsule Input -->
+          <div class="lovable-prompt-capsule" id="promptCapsule">
+            
+            <!-- Hidden File Input -->
+            <input type="file" id="fileUploadInput" multiple class="hidden" accept=".pdf,.txt,.md,.csv,.json,.js,.jsx,.ts,.tsx,.py,.html,.css,.png,.jpg,.jpeg,.webp">
+
+            <!-- Text Input Area -->
+            <textarea
+              id="promptInput"
+              placeholder="Ask Pulse anything... (Shift+Enter for newline)"
+              rows="1"
+              autocomplete="off"
+            ></textarea>
+
+            <!-- Bottom Action Row inside Capsule -->
+            <div class="capsule-actions-row">
+              <div class="capsule-left-actions">
+                <!-- Attach (+) Button -->
+                <button type="button" id="attachFileBtn" class="btn-capsule-icon" title="Attach Document or Code (PDF, Code, Text, Images)">
+                  <i data-lucide="plus"></i>
+                </button>
+
+                <!-- Persona / System Selector Pill -->
+                <button type="button" id="personaSelectBtn" class="capsule-pill-btn" title="Choose AI Persona">
+                  <i data-lucide="sparkles" id="currentPersonaIcon" class="icon-xs text-purple"></i>
+                  <span id="currentPersonaName">Assistant</span>
+                  <i data-lucide="chevron-down" class="icon-xxs"></i>
+                </button>
+              </div>
+
+              <div class="capsule-right-actions">
+                <!-- Build / Model Dropdown Pill -->
+                <button type="button" id="capsuleModelBtn" class="capsule-pill-btn" title="AI Model">
+                  <span id="capsuleModelLabel">Model</span>
+                  <i data-lucide="chevron-down" class="icon-xxs"></i>
+                </button>
+
+                <!-- Voice Dictation Button -->
+                <button type="button" id="voiceInputBtn" class="btn-capsule-icon" title="Voice Input (Speech to text)">
+                  <i data-lucide="mic" id="voiceIcon"></i>
+                </button>
+
+                <!-- Submit / Send Button -->
+                <button type="button" id="sendPromptBtn" class="btn-capsule-send" title="Send (Enter)">
+                  <i data-lucide="arrow-up" id="sendIcon"></i>
+                </button>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="prompt-disclaimer">
+            <span>Pulse AI • Ultra-Fast Groq Inference • Graphify Context Memory</span>
+          </div>
+        </footer>
+
+      </div>
+
+    </main>
+
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop hidden">
+    <div class="lovable-modal">
+      <div class="modal-head">
+        <div class="modal-title-wrap">
+          <div class="modal-icon-badge"><i data-lucide="sliders" class="text-purple"></i></div>
+          <h3>Pulse AI Configuration</h3>
+        </div>
+        <button id="closeSettingsBtn" class="btn-close-modal"><i data-lucide="x"></i></button>
+      </div>
+
+      <div class="modal-content">
+        <!-- API Key Input -->
+        <div class="setting-item">
+          <label for="settingsApiKey">Groq API Key</label>
+          <div class="input-action-wrap">
+            <input type="password" id="settingsApiKey" placeholder="gsk_..." autocomplete="off">
+            <button id="toggleKeyVisibility" class="btn-input-eye"><i data-lucide="eye"></i></button>
+          </div>
+          <p class="setting-hint">
+            Configured in <code class="code-inline">backend/.env</code> or override here. Get free keys at <a href="https://console.groq.com/keys" target="_blank" rel="noreferrer">console.groq.com</a>.
+          </p>
+        </div>
+
+        <!-- Active Model -->
+        <div class="setting-item">
+          <label for="settingsModelSelect">Groq Inference Model</label>
+          <select id="settingsModelSelect" class="lovable-select">
+            <option value="llama-3.3-70b-versatile">Llama 3.3 70B Versatile (Flagship)</option>
+            <option value="deepseek-r1-distill-llama-70b">DeepSeek R1 Distill 70B (Reasoning)</option>
+            <option value="llama-3.1-8b-instant">Llama 3.1 8B Instant (Ultra-Fast)</option>
+            <option value="mixtral-8x7b-32768">Mixtral 8x7B 32k (Balanced)</option>
+            <option value="gemma2-9b-it">Gemma 2 9B IT (Google Compact)</option>
+          </select>
+        </div>
+
+        <!-- Temperature Slider -->
+        <div class="setting-item">
+          <div class="setting-label-row">
+            <label for="settingsTemperature">Creativity (Temperature)</label>
+            <span id="tempValueDisplay" class="setting-badge">0.70</span>
+          </div>
+          <input type="range" id="settingsTemperature" min="0" max="1" step="0.05" value="0.7" class="lovable-range">
+          <div class="range-labels">
+            <span>Precise (0.0)</span>
+            <span>Balanced (0.7)</span>
+            <span>Creative (1.0)</span>
+          </div>
+        </div>
+
+        <!-- Sliding Memory Turns -->
+        <div class="setting-item">
+          <div class="setting-label-row">
+            <label for="settingsMemoryWindow">Graphify Memory Sliding Window</label>
+            <span id="memoryValueDisplay" class="setting-badge">15 turns</span>
+          </div>
+          <input type="range" id="settingsMemoryWindow" min="2" max="30" step="1" value="15" class="lovable-range">
+          <p class="setting-hint">Rolling number of dialog turns preserved in memory context.</p>
+        </div>
+
+        <!-- Backend Health Check -->
+        <div class="health-box">
+          <div class="health-info">
+            <span class="live-dot-green"></span>
+            <span id="healthStatusText">Checking backend status...</span>
+          </div>
+          <button id="testHealthBtn" class="btn-health-test">Test Connection</button>
+        </div>
+      </div>
+
+      <div class="modal-foot">
+        <button id="resetSettingsBtn" class="btn-modal-sec">Reset Defaults</button>
+        <button id="saveSettingsBtn" class="btn-modal-pri">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Persona Modal -->
+  <div id="personaModal" class="modal-backdrop hidden">
+    <div class="lovable-modal modal-wide">
+      <div class="modal-head">
+        <div class="modal-title-wrap">
+          <div class="modal-icon-badge"><i data-lucide="users" class="text-purple"></i></div>
+          <h3>Select AI Persona</h3>
+        </div>
+        <button id="closePersonaModalBtn" class="btn-close-modal"><i data-lucide="x"></i></button>
+      </div>
+      <div class="persona-grid-wrap" id="personaGridContainer">
+        <!-- Dynamically rendered persona tiles -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Export Modal -->
+  <div id="exportModal" class="modal-backdrop hidden">
+    <div class="lovable-modal">
+      <div class="modal-head">
+        <div class="modal-title-wrap">
+          <div class="modal-icon-badge"><i data-lucide="download" class="text-purple"></i></div>
+          <h3>Export Conversation</h3>
+        </div>
+        <button id="closeExportModalBtn" class="btn-close-modal"><i data-lucide="x"></i></button>
+      </div>
+      <div class="export-cards-list">
+        <button class="export-card" data-format="markdown">
+          <i data-lucide="file-text" class="icon-export-type text-purple"></i>
+          <div class="export-card-meta">
+            <h4>Markdown (.md)</h4>
+            <p>Full conversation formatted with code blocks and headers</p>
+          </div>
+        </button>
+        <button class="export-card" data-format="json">
+          <i data-lucide="file-json" class="icon-export-type text-cyan"></i>
+          <div class="export-card-meta">
+            <h4>JSON Data (.json)</h4>
+            <p>Raw Graphify thread structure with node metadata</p>
+          </div>
+        </button>
+        <button class="export-card" data-format="text">
+          <i data-lucide="file" class="icon-export-type text-emerald"></i>
+          <div class="export-card-meta">
+            <h4>Plain Text (.txt)</h4>
+            <p>Simple text transcript for notepad or emails</p>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Overlay -->
+  <div id="toastContainer" class="toast-stack"></div>
+
+  <!-- Scripts -->
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>

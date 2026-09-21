@@ -1,0 +1,29 @@
+{
+  "name": "pulse-ai",
+  "version": "1.0.0",
+  "description": "High-speed conversational AI workspace powered by ultra-low-latency Groq LPU inference, SSE streaming, and Graphify-structured memory.",
+  "main": "backend/main.py",
+  "author": "Amogh B V (amogh4414)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/amogh4414/chatbot.git"
+  },
+  "scripts": {
+    "start": "python backend/main.py",
+    "dev": "python backend/main.py",
+    "server:node": "node backend/server.js",
+    "test": "python tests/test_all_requirements.py",
+    "test:integration": "python tests/integration/test_server_live.py"
+  },
+  "keywords": [
+    "ai",
+    "chatbot",
+    "groq",
+    "streaming",
+    "sse",
+    "fastapi",
+    "graph-memory",
+    "pulse-ai"
+  ]
+}
