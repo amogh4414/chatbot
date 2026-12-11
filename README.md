@@ -9,7 +9,7 @@
 [![Frontend: Vanilla ESM](https://img.shields.io/badge/Frontend-ES_Modules-F7DF1E.svg?logo=javascript&logoColor=black)](frontend/)
 [![Architecture: Dual--Engine](https://img.shields.io/badge/Backend-FastAPI_%2F_Express-68A063.svg?logo=node.js&logoColor=white)](backend/)
 
----
+------
 
 ## Overview
 
